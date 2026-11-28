@@ -360,6 +360,21 @@ def _saida_github(lote):
             f.write(f"lote={lote}\n")
 
 
+FECHOS = {0: "boa semana, gente", 4: "sextou, graças a Deus", 5: "bom sábado", 6: "bom domingo"}
+FECHOS_GERAIS = ["que Deus abençoe nosso dia", "que hoje seja leve", "que não nos falte fé", "um ótimo dia pra vocês"]
+
+
+def bom_dia_simples(dia, hist):
+    """Só o bom dia tradicional: versículo da lista (sem repetir os últimos) e um fechamento curto."""
+    import random
+    vs = PERFIL.get("versiculos", [])
+    usados = hist.get("versiculos", [])[-len(vs) + 1:] if len(vs) > 1 else []
+    v = random.choice([x for x in vs if x["ref"] not in usados] or vs)
+    fecho = FECHOS.get(dia.weekday()) or random.choice(FECHOS_GERAIS)
+    return {"tipo": "bom_dia", "titulo": "bom dia", "texto": f'{v["texto"]} — {v["ref"]}', "comentario": fecho,
+            "fundo": random.choice(["paisagem", "pinterest-cafe"])}
+
+
 def gerar(dia, exemplo=False):
     import aprovacao
     if aprovacao.ler_estado().get("modo") == "so_fotos":
@@ -373,7 +388,9 @@ def gerar(dia, exemplo=False):
         _saida_github(dia.isoformat())
         return 0
     quantos = max(1, min(10, int(os.environ.get("STORIES_POR_DIA", "7"))))
-    if exemplo:
+    if PERFIL.get("so_bom_dia") and not exemplo:
+        tema, stories = "bom dia", [bom_dia_simples(dia, hist)]   # o resto do dia são as fotos que ela manda
+    elif exemplo:
         tema, stories = EXEMPLO_TEMA, [dict(s) for s in EXEMPLO[:quantos]]
     else:
         cli = _cliente()

@@ -483,7 +483,7 @@ VINHO, CARAMELO, PRETO_TXT = (122, 24, 38), (150, 92, 40), (25, 25, 25)
 
 
 def gel(tam, italico=False, peso=None):
-    f = ImageFont.truetype(os.path.join(A.AQUI, "fontes", "Gelasio-Italic.ttf" if italico else "Gelasio.ttf"), int(tam))
+    f = ImageFont.truetype(os.path.join(A.AQUI, "fontes", "CrimsonPro-Italic.ttf" if italico else "CrimsonPro.ttf"), int(tam))
     f.set_variation_by_name(peso or ("Italic" if italico else "Regular"))
     return f
 
@@ -520,47 +520,47 @@ def desenhar_fran(img, story, faces, n):
     txt = (story.get("texto") or "").strip()
     com = (story.get("comentario") or "").strip()
     rod = (story.get("rodape") or "").strip()
-    f_tit, f_txt, f_com = gel(42), gel(38), gel(32, italico=True)
+    f_tit, f_txt, f_com = gel(40), gel(38), gel(33, italico=True)
     if tipo == "bom_dia":                                  # versículo tradicional, caixinhas brancas
         verso, ref = txt, ""
         if " — " in txt:
             verso, ref = txt.rsplit(" — ", 1)
-        vl = A.quebrar("“" + verso + "”", gel(36, True), 700) + ([ref] if ref else [])
-        alt = 90 + _alt_etiqueta(len(vl), gel(36, True)) + 40
+        vl = A.quebrar("“" + verso + "”", gel(36, True), 540) + ([ref] if ref else [])
+        alt = 70 + _alt_etiqueta(len(vl), gel(36, True)) + 30
         y = escolher_y(img, alt, A.TOPO_SEGURO + 60, faces)
         claro = _luz(img, (110, y, W - 110, y + alt))[0] > 190      # fundo muito claro: caixinha branca sumiria
         f1, c1 = (VINHO, BRANCO) if claro else (BRANCO, PRETO_TXT)
-        y = etiqueta(img, [tit or "bom dia"], y, gel(44), f1, c1) + 34
-        etiqueta(img, vl, y, gel(36, True), (247, 244, 240) if not claro else (255, 255, 255), (40, 40, 40), pad=(30, 18))
+        y = etiqueta(img, [tit or "bom dia"], y, gel(42), f1, c1) + 26
+        etiqueta(img, vl, y, gel(36, True), (247, 244, 240) if not claro else (255, 255, 255), (40, 40, 40), pad=(26, 14))
         if com:
             yb = escolher_y(img, 80, A.BASE_SEGURA - 260, faces)
-            etiqueta(img, A.quebrar(com, gel(34), 760), yb, gel(34), BRANCO, PRETO_TXT)
+            etiqueta(img, A.quebrar(com, gel(35), 560), yb, gel(35), BRANCO, PRETO_TXT)
         return img
     if tipo in ("noticia", "caso_real", "jurisprudencia") and not com:   # cartão da matéria, com a fonte
-        ft, fc, ff = gel(44, peso="Medium"), gel(34), gel(26, True)
-        lt, lc = A.quebrar(tit, ft, 760), A.quebrar(txt, fc, 760)
+        ft, fc, ff = gel(42, peso="Medium"), gel(35), gel(27, True)
+        lt, lc = A.quebrar(tit, ft, 640), A.quebrar(txt, fc, 640)
         fonte_txt = story.get("fonte") or ""
-        alt = len(lt) * 56 + 20 + len(lc) * 44 + (64 if fonte_txt else 0) + 70
+        alt = len(lt) * 50 + 16 + len(lc) * 42 + (56 if fonte_txt else 0) + 60
         y = escolher_y(img, alt, int(H * 0.40), faces)
         img.paste(ImageEnhance.Brightness(img).enhance(0.75))
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle((110, y, W - 110, y + alt), 18, fill=(255, 255, 255))
-        yy = y + 36
+        d.rounded_rectangle((175, y, W - 175, y + alt), 16, fill=(255, 255, 255))
+        yy = y + 30
         for ln in lt:
-            d.text((155, yy), ln, font=ft, fill=PRETO_TXT)
-            yy += 56
-        yy += 20
+            d.text((215, yy), ln, font=ft, fill=PRETO_TXT)
+            yy += 50
+        yy += 16
         for ln in lc:
-            d.text((155, yy), ln, font=fc, fill=(60, 60, 60))
-            yy += 44
+            d.text((215, yy), ln, font=fc, fill=(60, 60, 60))
+            yy += 42
         if fonte_txt:
-            d.text((155, yy + 24), "Fonte: " + fonte_txt.replace("Fonte: ", ""), font=ff, fill=(130, 130, 130))
+            d.text((215, yy + 20), "Fonte: " + fonte_txt.replace("Fonte: ", ""), font=ff, fill=(130, 130, 130))
         return img
     # demais: etiqueta no título (alternando vinho / branca), texto serifado branco, comentário caramelo
     estilo = "vinho" if (tipo in ("noticia", "caso_real", "jurisprudencia") or n % 2) else "branca"
-    lt = A.quebrar(tit, f_tit, 820) if tit else []
-    lc = A.quebrar(txt, f_txt, 800) if txt else []
-    lm = A.quebrar(com, f_com, 760) if com else []
+    lt = A.quebrar(tit, f_tit, 600) if tit else []
+    lc = A.quebrar(txt, f_txt, 520) if txt else []      # coluna estreita, como nos stories dela
+    lm = A.quebrar(com, f_com, 520) if com else []
     passo = int(f_txt.size * 1.3)
     alt = (_alt_etiqueta(len(lt), f_tit) + 30 if lt else 0) + len(lc) * passo + (_alt_etiqueta(len(lm), f_com) + 50 if lm else 0) + (80 if rod else 0)
     pref = int(H * 0.30) if n % 3 == 0 else int(H * 0.52 - alt / 2)
@@ -678,7 +678,7 @@ def desenhar_colagem(fotos, opcoes, destino):
 
 
 # ----------------------------------------------------------------- fotos e vídeos mandados pela Dra.
-TAMANHOS = {"pequeno": 44, "medio": 62, "grande": 92}   # pequeno = letra de story do dia a dia
+TAMANHOS = {"pequeno": 42, "medio": 58, "grande": 88}   # pequeno = letra de story do dia a dia
 
 
 def _luz(img, caixa):
@@ -712,7 +712,7 @@ def plano_texto(base, texto, o, cortes=()):
     cortes = emendas entre fotos da colagem: o texto nunca fica em cima delas."""
     no_rosto = False
     tam_nome = o.get("tamanho") or "pequeno"
-    tam = TAMANHOS.get(tam_nome, 44)
+    tam = TAMANHOS.get(tam_nome, 42)
     if o.get("tamanho_px") and 24 <= o["tamanho_px"] <= 140:
         tam = o["tamanho_px"]
         tam_nome = "pequeno" if tam <= 50 else "medio"
@@ -721,7 +721,7 @@ def plano_texto(base, texto, o, cortes=()):
     if o.get("minusculas"):
         texto = texto.lower()
     caixa = o.get("caixa") or ("faixa" if o.get("faixa") else "nenhuma")
-    larg = 760 if caixa == "cartao" else 860
+    larg = 600 if caixa == "cartao" else 600
     linhas = A.quebrar(texto, f, larg)
     asc, desc = f.getmetrics()
     passo = asc + desc + 16 if caixa == "faixa" else int((asc + desc) * 1.18)

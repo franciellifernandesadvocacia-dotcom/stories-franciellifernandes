@@ -197,19 +197,19 @@
  "regras_extra": "Casos reais: use SÓ casos noticiados publicamente na lista de notícias. Nunca diga ou insinue que o caso é do escritório ou da Dra. Nunca cite nome de partes, e jamais identifique crianças. Diga o tribunal (ex.: \"a Justiça Federal em SP\", \"o TRF-1\") e conte o que foi decidido, sem prometer o mesmo resultado a ninguém (cada caso é analisado). Curiosidades: só fatos verdadeiros da base de conhecimento ou das notícias; o tom é leve e bem-humorado, do jeito dela, sempre respeitoso. Bastidores e casos do escritório só existem quando a Dra. manda pelo Telegram (mensagem CASO:); na sequência automática nunca diga que algo aconteceu no escritório. Pode falar da prática em termos gerais (\"é comum o INSS negar por...\", \"um erro que se repete muito é...\").",
  "fontes": {
   "titulo": [
-   "Gelasio.ttf",
+   "CrimsonPro.ttf",
    "Medium"
   ],
   "texto": [
-   "Gelasio.ttf",
+   "CrimsonPro.ttf",
    "Regular"
   ],
   "detalhe": [
-   "Gelasio-Italic.ttf",
+   "CrimsonPro-Italic.ttf",
    "Italic"
   ],
   "rotulo": [
-   "Gelasio.ttf",
+   "CrimsonPro.ttf",
    "Medium"
   ],
   "maquina": [
@@ -227,5 +227,6 @@
  "sombra_texto": 0,
  "bom_dia_cartao": true,
  "story_de_post": true,
- "estilo_story": "fran"
+ "estilo_story": "fran",
+ "so_bom_dia": true
 }
