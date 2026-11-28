@@ -167,10 +167,10 @@ sem depender da notícia das 8h (quem chega às 11h30 tem que entender).
 2. Story 1, tipo "bom_dia": {PERFIL["bom_dia"].replace("{dia}", dia_semana) if "titulo" in PERFIL["bom_dia"] else 'titulo "Bom dia" (ou "Boa ' + dia_semana + '"); ' + PERFIL["bom_dia"]}.
 3. Stories 2 e 3, tipo "noticia": UMA notícia da lista abaixo, ligada ao tema, contada em
    DOIS stories seguidos (os dois com o mesmo número em "noticia" e a mesma "fonte" "Veículo · dd/mm"):
-   - o primeiro conta o que aconteceu: titulo = manchete com suas palavras (até 70 caracteres);
-     texto = resumo da matéria (até 220 caracteres); comentario vazio;
+   - o primeiro conta o que aconteceu: titulo = manchete com suas palavras (até 60 caracteres);
+     texto = resumo da matéria (até 140 caracteres); comentario vazio;
    - o segundo explica o que isso muda na vida das pessoas: titulo curto (ex.: "E o que isso muda pra
-     você?"); texto até 200 caracteres; comentario = 1 frase que antecipa o tema das 11h30 (até 90).
+     você?"); texto até 120 caracteres; comentario = 1 frase que antecipa o tema das 11h30 (até 60).
    A pessoa não vai abrir link: o resumo tem que se bastar. Use só fatos do resumo da lista.
    Se não houver notícia adequada, faça um story "pergunta" que introduz o tema.
 4. Stories das 11h30: desenvolvem o tema em passos lógicos (abre o tema → o que é → por que acontece →
@@ -179,7 +179,7 @@ sem depender da notícia das 8h (quem chega às 11h30 tem que entender).
 {("4b. STORY PESSOAL: " + PERFIL["story_pessoal"]) if PERFIL.get("story_pessoal") else ""}
 5. Último story: fecha a sequência das 11h30 com um resumo curto e rodape "dúvidas? manda no direct".
    Só o último tem rodape; nos outros, rodape vazio.
-Limites: titulo até 60 caracteres e texto até 170 (exceto bom_dia e notícia, acima).
+Limites: titulo até 40 caracteres e texto até 110 (exceto bom_dia e notícia, acima). Story é conversa rápida, não aula: uma ideia só, uma ou duas linhas, do jeito que ela digita no celular. Na dúvida, corte.
 "fonte" vazio e "noticia" = 0 quando não for notícia; "comentario" vazio quando não for notícia, exceto no
 bom_dia se as instruções do bom_dia pedirem uma frase de fechamento.
 "fundo": escolha um destes: {fundos} ({PERFIL["fundos_dica"]}).
