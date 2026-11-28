@@ -476,6 +476,108 @@ def _layout(story, indice):
 CONTADOR = [0]
 
 
+# ----------------------------------------------------------------- estilo Fran (perfil "estilo_story": "fran")
+# Visto nos stories dela de 2025: letra serifada pequena branca, etiquetas vinho / caixinha branca / destaque
+# caramelo, foto real (só escurece se a letra branca não ler), sem logo, sem título grande.
+VINHO, CARAMELO, PRETO_TXT = (122, 24, 38), (150, 92, 40), (25, 25, 25)
+
+
+def gel(tam, italico=False, peso=None):
+    f = ImageFont.truetype(os.path.join(A.AQUI, "fontes", "Gelasio-Italic.ttf" if italico else "Gelasio.ttf"), int(tam))
+    f.set_variation_by_name(peso or ("Italic" if italico else "Regular"))
+    return f
+
+
+def hora_fonte(tam):
+    f = ImageFont.truetype(os.path.join(A.AQUI, "fontes", "Oswald.ttf"), int(tam))
+    f.set_variation_by_name("SemiBold")
+    return f
+
+
+def etiqueta(img, linhas, y, f, fundo, cor=BRANCO, alinh="c", x=92, pad=(18, 10)):
+    """Texto com fundo chapado atrás (como o 'fundo' do Instagram): vinho, branco ou caramelo."""
+    asc, desc = f.getmetrics()
+    alt = asc + desc
+    d = ImageDraw.Draw(img)
+    larg = max(largura(ln, f) for ln in linhas)
+    x0 = (W - larg) / 2 if alinh == "c" else (x if alinh == "l" else W - x - larg)
+    y1 = y + len(linhas) * (alt + 4) - 4
+    d.rectangle((x0 - pad[0], y - pad[1], x0 + larg + pad[0], y1 + pad[1]), fill=fundo)
+    for i, ln in enumerate(linhas):
+        xx = x0 + (larg - largura(ln, f)) / 2 if alinh == "c" else x0
+        linha(img, d, xx, y + i * (alt + 4), ln, f, cor)
+    return y1 + pad[1]
+
+
+def _alt_etiqueta(n, f):
+    asc, desc = f.getmetrics()
+    return n * (asc + desc + 4) + 16
+
+
+def desenhar_fran(img, story, faces, n):
+    tipo = story.get("tipo", "dica")
+    tit = (story.get("titulo") or "").strip()
+    txt = (story.get("texto") or "").strip()
+    com = (story.get("comentario") or "").strip()
+    rod = (story.get("rodape") or "").strip()
+    f_tit, f_txt, f_com = gel(42), gel(38), gel(32, italico=True)
+    if tipo == "bom_dia":                                  # versículo tradicional, caixinhas brancas
+        verso, ref = txt, ""
+        if " — " in txt:
+            verso, ref = txt.rsplit(" — ", 1)
+        vl = A.quebrar("“" + verso + "”", gel(36, True), 700) + ([ref] if ref else [])
+        alt = 90 + _alt_etiqueta(len(vl), gel(36, True)) + 40
+        y = escolher_y(img, alt, A.TOPO_SEGURO + 60, faces)
+        claro = _luz(img, (110, y, W - 110, y + alt))[0] > 190      # fundo muito claro: caixinha branca sumiria
+        f1, c1 = (VINHO, BRANCO) if claro else (BRANCO, PRETO_TXT)
+        y = etiqueta(img, [tit or "bom dia"], y, gel(44), f1, c1) + 34
+        etiqueta(img, vl, y, gel(36, True), (247, 244, 240) if not claro else (255, 255, 255), (40, 40, 40), pad=(30, 18))
+        if com:
+            yb = escolher_y(img, 80, A.BASE_SEGURA - 260, faces)
+            etiqueta(img, A.quebrar(com, gel(34), 760), yb, gel(34), BRANCO, PRETO_TXT)
+        return img
+    if tipo in ("noticia", "caso_real", "jurisprudencia") and not com:   # cartão da matéria, com a fonte
+        ft, fc, ff = gel(44, peso="Medium"), gel(34), gel(26, True)
+        lt, lc = A.quebrar(tit, ft, 760), A.quebrar(txt, fc, 760)
+        fonte_txt = story.get("fonte") or ""
+        alt = len(lt) * 56 + 20 + len(lc) * 44 + (64 if fonte_txt else 0) + 70
+        y = escolher_y(img, alt, int(H * 0.40), faces)
+        img.paste(ImageEnhance.Brightness(img).enhance(0.75))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((110, y, W - 110, y + alt), 18, fill=(255, 255, 255))
+        yy = y + 36
+        for ln in lt:
+            d.text((155, yy), ln, font=ft, fill=PRETO_TXT)
+            yy += 56
+        yy += 20
+        for ln in lc:
+            d.text((155, yy), ln, font=fc, fill=(60, 60, 60))
+            yy += 44
+        if fonte_txt:
+            d.text((155, yy + 24), "Fonte: " + fonte_txt.replace("Fonte: ", ""), font=ff, fill=(130, 130, 130))
+        return img
+    # demais: etiqueta no título (alternando vinho / branca), texto serifado branco, comentário caramelo
+    estilo = "vinho" if (tipo in ("noticia", "caso_real", "jurisprudencia") or n % 2) else "branca"
+    lt = A.quebrar(tit, f_tit, 820) if tit else []
+    lc = A.quebrar(txt, f_txt, 800) if txt else []
+    lm = A.quebrar(com, f_com, 760) if com else []
+    passo = int(f_txt.size * 1.3)
+    alt = (_alt_etiqueta(len(lt), f_tit) + 30 if lt else 0) + len(lc) * passo + (_alt_etiqueta(len(lm), f_com) + 50 if lm else 0) + (80 if rod else 0)
+    pref = int(H * 0.30) if n % 3 == 0 else int(H * 0.52 - alt / 2)
+    y = escolher_y(img, alt, pref, faces)
+    escurecer(img, [(70, y + (_alt_etiqueta(len(lt), f_tit) + 30 if lt else 0) - 10, W - 70, y + alt)])
+    if lt:
+        fundo, cor = (VINHO, BRANCO) if estilo == "vinho" else (BRANCO, PRETO_TXT)
+        y = etiqueta(img, lt, y, f_tit, fundo, cor) + 30
+    if lc:
+        y = texto_com_sombra(img, lc, y, f_txt, BRANCO, entre=1.3, sombra=0.35)
+    if lm:
+        y = etiqueta(img, lm, y + 40, f_com, CARAMELO, BRANCO) + 10
+    if rod:
+        texto_com_sombra(img, A.quebrar(rod, gel(30, True), 760), y + 40, gel(30, True), BRANCO, sombra=0.35)
+    return img
+
+
 def desenhar(story, caminho):
     tipo = story.get("tipo", "dica")
     img = foto_natural(story.get("fundo", ""))
@@ -484,6 +586,11 @@ def desenhar(story, caminho):
     rot = story.get("rotulo") or A.ROTULOS.get(tipo, "")
     tipos_noticia = ("noticia", "caso_real", "jurisprudencia")
 
+    if A.PERFIL.get("estilo_story") == "fran":            # o jeito dos stories dela (aprovado em 28/11/2026)
+        img = desenhar_fran(img, story, faces, CONTADOR[0])
+        os.makedirs(os.path.dirname(caminho), exist_ok=True)
+        img.save(caminho, quality=88, optimize=True)
+        return caminho
     if tipo in tipos_noticia and not story.get("comentario"):
         cartao_noticia(img, story, rot)
     elif tipo == "bom_dia" and (story.get("layout") == "cartao" or (not story.get("layout") and A.PERFIL.get("bom_dia_cartao") and len(story.get("texto", "")) % 3 != 0)):
