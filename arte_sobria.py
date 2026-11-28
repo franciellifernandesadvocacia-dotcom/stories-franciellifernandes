@@ -565,6 +565,10 @@ def desenhar_fran(img, story, faces, n):
     alt = (_alt_etiqueta(len(lt), f_tit) + 30 if lt else 0) + len(lc) * passo + (_alt_etiqueta(len(lm), f_com) + 50 if lm else 0) + (80 if rod else 0)
     pref = int(H * 0.30) if n % 3 == 0 else int(H * 0.52 - alt / 2)
     y = escolher_y(img, alt, pref, faces)
+    if not livre((70, y, W - 70, y + alt), faces):
+        # sem lugar fora do rosto: regra dela = texto centralizado e foto bem mais escura
+        y = int(H * 0.5 - alt / 2)
+        img.paste(ImageEnhance.Brightness(img).enhance(0.5))
     escurecer(img, [(70, y + (_alt_etiqueta(len(lt), f_tit) + 30 if lt else 0) - 10, W - 70, y + alt)])
     if lt:
         fundo, cor = (VINHO, BRANCO) if estilo == "vinho" else (BRANCO, PRETO_TXT)
@@ -663,6 +667,8 @@ def desenhar_colagem(fotos, opcoes, destino):
     texto = "" if opcoes.get("sem_texto") else (opcoes.get("texto") or "").strip()
     if texto:                      # mesmo texto das fotos soltas: segue posição, tamanho e alinhamento pedidos
         pl = plano_texto(img, texto, opcoes, cortes=grade.cortes)
+        if pl.get("no_rosto"):
+            img.paste(ImageEnhance.Brightness(img).enhance(0.5))
         if not opcoes.get("exposicao") and pl["caixa"] == "nenhuma":
             escurecer(img, [_caixa_texto(pl)])
         escrever(img, pl, 0.75 if opcoes.get("sombra", True) else 0)
@@ -704,6 +710,7 @@ def fator_contraste(img, caixa, alvo=95, minimo=0.4):
 def plano_texto(base, texto, o, cortes=()):
     """Decide fonte, linhas, posição e alinhamento do texto (seguindo as instruções ou o modelo dela).
     cortes = emendas entre fotos da colagem: o texto nunca fica em cima delas."""
+    no_rosto = False
     tam_nome = o.get("tamanho") or "pequeno"
     tam = TAMANHOS.get(tam_nome, 44)
     if o.get("tamanho_px") and 24 <= o["tamanho_px"] <= 140:
@@ -735,9 +742,14 @@ def plano_texto(base, texto, o, cortes=()):
     else:
         y = {"topo": A.TOPO_SEGURO + 80, "meio": int(H * 0.5 - alt / 2), "base": A.BASE_SEGURA - 180 - alt}.get(pos, int(H * 0.5 - alt / 2))
         y = escolher_y(base, alt, y, evitar)      # mesmo pedindo a posição, o texto nunca fica no rosto
+        if not livre((60, y, W - 60, y + alt), rostos(base)):
+            y, pos = int(H * 0.5 - alt / 2), "meio"       # sem lugar livre: centraliza (e escurece, ver desenhar_foto)
+            no_rosto = True
     al = {"esquerda": "l", "centro": "c", "direita": "r"}.get(o.get("alinhamento") or "", "c" if pos == "meio" else "l")
+    if no_rosto:
+        al = "c"
     return {"f": f, "linhas": linhas, "y": y, "alt": alt, "alinh": al, "caixa": caixa, "passo": passo,
-            "cor": o.get("cor_texto") or ""}
+            "cor": o.get("cor_texto") or "", "no_rosto": no_rosto}
 
 
 def _cor(hexa, padrao):
@@ -781,6 +793,8 @@ def desenhar_foto(caminho_foto, opcoes, destino):
     texto = "" if opcoes.get("sem_texto") else (opcoes.get("texto") or "").strip()
     if texto:
         pl = plano_texto(img, texto, opcoes)
+        if pl.get("no_rosto"):                                          # texto no rosto só centralizado e mais escuro
+            img.paste(ImageEnhance.Brightness(img).enhance(0.5))
         if not opcoes.get("exposicao") and pl["caixa"] == "nenhuma":   # escurece só se a letra precisar
             escurecer(img, [_caixa_texto(pl)])
         escrever(img, pl, 0.75 if opcoes.get("sombra", True) else 0)
